@@ -11,6 +11,7 @@ import frc.robot.Constants;
 public class CommandsManager {
 
     private final CommandSwerveDrivetrain drivetrain;
+    private final LEDControl ledControl;
 
     /**
      * Constructor
@@ -19,7 +20,9 @@ public class CommandsManager {
      * @param shooterWheel shooter wheel subsystem instance
      * @param shooterHood  shooter hood subsystem instance
      */
-    public CommandsManager(CommandSwerveDrivetrain drivetrain) {
+    public CommandsManager(CommandSwerveDrivetrain drivetrain, LEDControl ledControl) {
         this.drivetrain = drivetrain;
+        this.ledControl = ledControl;
+
     }
 }
