@@ -1,6 +1,8 @@
 package frc.robot.Util.CustomSwerveRequests;
 
+import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.MetersPerSecond;
+import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.MetersPerSecondPerSecond;
 import static edu.wpi.first.units.Units.Seconds;
 
@@ -10,16 +12,18 @@ import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.ctre.phoenix6.swerve.utility.PhoenixPIDController;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.trajectory.TrapezoidProfile.Constraints;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.LinearAcceleration;
 import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.units.measure.Time;
-import edu.wpi.first.wpilibj.DriverStation;
 import frc.robot.Constants;
 
 public class FieldCentricAutoAlign implements SwerveRequest {   
@@ -91,6 +95,10 @@ public class FieldCentricAutoAlign implements SwerveRequest {
      */
     public Rotation2d RotationOffset = new Rotation2d();
 
+    public double TranslationTolerance = 0.01;
+
+    public double RotationTolerance = Math.toRadians(2);
+
     public double TargetRateFeedforward = 0;
     public double Deadband = 0;
     public double RotationalDeadband = 0;
@@ -108,10 +116,8 @@ public class FieldCentricAutoAlign implements SwerveRequest {
 
     private final FieldCentricFacingAngle m_fieldCentricFacingAngle = new FieldCentricFacingAngle();
 
-    public static boolean isRedAlliance() {
-        var alliance = DriverStation.getAlliance();
-        return alliance.isPresent() && alliance.get() == DriverStation.Alliance.Red;
-    }
+    /** Used instead of the FacingAngle request while heading is inside RotationTolerance. */
+    private final FieldCentric m_fieldCentric = new FieldCentric();
 
     public FieldCentricAutoAlign() {
         HeadingController.enableContinuousInput(-Math.PI, Math.PI);
@@ -142,7 +148,8 @@ public class FieldCentricAutoAlign implements SwerveRequest {
         double vx = 0;
         double vy = 0;
 
-        if (distanceToTarget > 0.01) { // 1cm tolerance to avoid NaN
+        // Outside the translation deadband: drive toward the target. The 1 cm floor avoids NaN.
+        if (distanceToTarget > Math.max(TranslationTolerance, 0.01)) {
             // Convert the distance vector into a unit vector pointing at the target.
             // TargetPoint is already alliance-mirrored (by WaypointFactory), so this speed
             // is applied directly with no further alliance-based correction.
@@ -204,12 +211,22 @@ public class FieldCentricAutoAlign implements SwerveRequest {
             m_lastCommandedSpeed = 0;
         }
 
-        // RotationOffset (unlike TargetPoint) is NOT alliance-mirrored upstream, so this
-        // request corrects it here: add 180 degrees on Red alliance so the heading target
-        // mirrors the same way the translation target already does.
-        Rotation2d allianceHeadingCorrection = isRedAlliance() ? Rotation2d.k180deg : Rotation2d.kZero;
+        Rotation2d targetDirection = getResolvedTargetDirection();
+        if (isWithinRotationTolerance(robotPose.getRotation())) {
+            return m_fieldCentric
+                    .withCenterOfRotation(CenterOfRotation)
+                    .withDeadband(Deadband)
+                    .withDesaturateWheelSpeeds(DesaturateWheelSpeeds)
+                    .withDriveRequestType(DriveRequestType)
+                    .withForwardPerspective(ForwardPerspectiveValue.BlueAlliance)
+                    .withRotationalDeadband(RotationalDeadband)
+                    .withSteerRequestType(SteerRequestType)
+                    .withRotationalRate(0)
+                    .withVelocityX(vx)
+                    .withVelocityY(vy)
+                    .apply(parameters, modulesToApply);
+        }
 
-        // 4. Apply to the underlying FacingAngle request
         return m_fieldCentricFacingAngle
                 .withCenterOfRotation(CenterOfRotation)
                 .withDeadband(Deadband)
@@ -220,14 +237,44 @@ public class FieldCentricAutoAlign implements SwerveRequest {
                 .withMaxAbsRotationalRate(MaxAbsRotationalRate)
                 .withRotationalDeadband(RotationalDeadband)
                 .withSteerRequestType(SteerRequestType)
-                .withTargetDirection(TargetDirection.plus(RotationOffset).plus(allianceHeadingCorrection))
+                .withTargetDirection(targetDirection)
                 .withTargetRateFeedforward(TargetRateFeedforward)
                 .withVelocityX(vx)
                 .withVelocityY(vy)
                 .apply(parameters, modulesToApply);
     }
 
+    public Rotation2d getResolvedTargetDirection() {
+        return TargetDirection.plus(RotationOffset);
+    }
+
+    public boolean isWithinRotationTolerance(Rotation2d currentHeading) {
+        double errorRad = MathUtil.angleModulus(
+                getResolvedTargetDirection().getRadians() - currentHeading.getRadians());
+        return Math.abs(errorRad) <= RotationTolerance;
+    }
+
     /* Builder Methods */
+
+    public FieldCentricAutoAlign withTranslationTolerance(double meters) {
+        this.TranslationTolerance = meters;
+        return this;
+    }
+
+    public FieldCentricAutoAlign withTranslationTolerance(Distance tolerance) {
+        this.TranslationTolerance = tolerance.in(Meters);
+        return this;
+    }
+
+    public FieldCentricAutoAlign withRotationTolerance(double radians) {
+        this.RotationTolerance = radians;
+        return this;
+    }
+
+    public FieldCentricAutoAlign withRotationTolerance(Angle tolerance) {
+        this.RotationTolerance = tolerance.in(Radians);
+        return this;
+    }
 
     public FieldCentricAutoAlign withTargetPoint(Translation2d point) {
         this.TargetPoint = point;
@@ -278,6 +325,4 @@ public class FieldCentricAutoAlign implements SwerveRequest {
         this.RotationOffset = offset;
         return this;
     }
-
-    // ... (Keep existing withDeadband, withForwardPerspective, etc. from your original class)
 }

@@ -134,8 +134,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
     private final FieldCentricAutoAlign autoAlignRequest = new FieldCentricAutoAlign()
             .withHeadingPID(10, 0, 0)
-            .withMaxVelocity(3.75)
-            .withMaxAcceleration(4.5)
+            .withMaxVelocity(4.5)
+            .withMaxAcceleration(6.5)
             .withLagCompensation(0.10);
 
     private final FieldCentricRestrictedRadius orbitRestricteRadiusRequest = new FieldCentricRestrictedRadius()
@@ -733,10 +733,13 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
                 .withName("Tower Align Command");
     }
 
-    public Command autoAlignCmd(Supplier<Pose2d> targetPose) {
+    public Command autoAlignCmd(Supplier<Pose2d> targetPose, Distance tolerance, Angle rotationTolerance) {
         return applyRequest(() -> autoAlignRequest
                 .withTargetPoint(targetPose.get().getTranslation())
-                .withRotationalOffset(targetPose.get().getRotation()));
+                .withRotationalOffset(targetPose.get().getRotation())
+                .withTranslationTolerance(tolerance)
+                .withRotationTolerance(rotationTolerance))
+                .withName("Auto Align Command");
     }
 
     public Command goToPointCmd(Supplier<Pose2d> targetPose, Distance tolerance) {

@@ -192,7 +192,8 @@ public class RobotContainer {
                                 drivetrain.autoAlignCmd(() -> new Pose2d(
                                                 FieldLayout.Hub.redHubCenter
                                                                 .plus(new Translation2d(Inches.of(75), Meters.zero())),
-                                                Rotation2d.fromDegrees(180))));
+                                                new Rotation2d(Degrees.of(180))),
+                                                Centimeters.of(1), Degrees.of(1)));
 
                 driverCtrl.povUp().onTrue(drivetrain.runOnce(
                                 () -> drivetrain.resetPose(
