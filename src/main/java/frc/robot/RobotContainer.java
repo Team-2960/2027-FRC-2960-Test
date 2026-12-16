@@ -200,7 +200,7 @@ public class RobotContainer {
                                                 new Pose2d(
                                                                 FieldLayout.Hub.getHubCenterFront(),
                                                                 Rotation2d.fromDegrees(FieldLayout.getForwardAngle()
-                                                                                .in(Degrees) + 180)))));
+                                                                                .in(Degrees))))));
 
                 driverCtrl.x().onTrue(drivetrain.brakeCmd().until(() -> driverCtrl
                                 .axisMagnitudeGreaterThan(0, 0.06)

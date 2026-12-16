@@ -26,7 +26,8 @@ public class Robot extends LoggedRobot {
         NONE,
         PATHPLANNER,
         P2P,
-        P2PC
+        P2PC,
+        BLINE
     }
 
     //private final RobotContainer m_robotContainer;
@@ -61,6 +62,7 @@ public class Robot extends LoggedRobot {
         autonTypeChooser.addOption("Pathplanner", AutonType.PATHPLANNER);
         autonTypeChooser.addOption("P2P", AutonType.P2P);
         autonTypeChooser.addOption("P2PC", AutonType.P2PC);
+        autonTypeChooser.addOption("BLINE", AutonType.BLINE);
         autonTypeChooser.setDefaultOption("None", AutonType.NONE);
 
         SmartDashboard.putData("Auton Type Chooser", autonTypeChooser);
@@ -103,7 +105,11 @@ public class Robot extends LoggedRobot {
             case P2PC:
                 m_autonomousCommand = robotContainer.getP2PCAutonomousCmd();
                 break;
-            
+
+            case BLINE:
+                m_autonomousCommand = robotContainer.getP2PCAutonomousCmd();
+                break;
+
             default:
                 m_autonomousCommand = Commands.none();
                 break;
