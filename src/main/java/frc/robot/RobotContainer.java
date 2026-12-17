@@ -14,6 +14,7 @@ import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
 import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform3d;
@@ -36,6 +37,8 @@ import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.Util.AprilTagPipelineSettings;
+import frc.robot.lib.BLine.FollowPath;
+import frc.robot.lib.BLine.Path;
 import frc.robot.commands.CommandSelector;
 import frc.robot.commands.auton.PointToPointAutons;
 import frc.robot.generated.TunerConstants;
@@ -68,7 +71,8 @@ public class RobotContainer {
                         Constants.limeLightMultiStds,
                         .2);
 
-        private final LimelightPipeline limelightPipeline = new LimelightPipeline(drivetrain, limelightSettings, "limelight-front");
+        private final LimelightPipeline limelightPipeline = new LimelightPipeline(drivetrain, limelightSettings,
+                        "limelight-front");
 
         private final LEDControl ledControl = new LEDControl();
 
@@ -109,6 +113,17 @@ public class RobotContainer {
         private final CameraSim cameraSim = RobotBase.isSimulation()
                         ? new CameraSim(drivetrain, leftCamera, rightCamera)
                         : null;
+
+        private final FollowPath.Builder pathBuilder = new FollowPath.Builder(
+                        drivetrain,
+                        drivetrain::getPose2d,
+                        drivetrain::getChassisSpeeds, // CTRE state speeds are robot-relative
+                        drivetrain::driveRobotRelative,
+                        new PIDController(2.0, 0.0, 0.0),
+                        new PIDController(1.0, 0.0, 0.0),
+                        new PIDController(0.2, 0.0, 0.0))
+                        .withDefaultShouldFlip()
+                        .withTRatioBasedTranslationHandoffs(true);
 
         // Standard Suppliers
         private Supplier<LinearVelocity> fullXVelCtrl = () -> xVel.mut_replace(Constants.maxLinVel)
@@ -219,7 +234,7 @@ public class RobotContainer {
                                                                 FieldLayout.Hub.getHubCenterFront(),
                                                                 Rotation2d.fromDegrees(FieldLayout.getForwardAngle()
                                                                                 .in(Degrees))))));
-                
+
                 driverCtrl.povDown().onTrue(drivetrain.runOnce(() -> drivetrain.seedFieldCentric()));
 
                 driverCtrl.x().onTrue(drivetrain.brakeCmd().until(() -> driverCtrl
@@ -257,6 +272,14 @@ public class RobotContainer {
 
         public Command getP2PCAutonomousCmd() {
                 return p2pCAutons.getAuton();
+        }
+
+        public Command getBLineAutonomousCommand() {
+                Command first = pathBuilder.withPoseReset(drivetrain::resetPose)
+                                .build(new Path("example_a"));
+                Command second = pathBuilder.withPoseReset(pose -> {})
+                                .build(new Path("example_b"));
+                return Commands.sequence(first, second);
         }
 
 }

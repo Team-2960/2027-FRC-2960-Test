@@ -103,7 +103,7 @@ public class Robot extends LoggedRobot {
                 break;
 
             case BLINE:
-                m_autonomousCommand = robotContainer.getP2PCAutonomousCmd();
+                m_autonomousCommand = robotContainer.getBLineAutonomousCommand();
                 break;
 
             default:

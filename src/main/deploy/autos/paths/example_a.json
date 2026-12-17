@@ -2,8 +2,9 @@
   "path_elements": [
     {
       "type": "translation",
-      "x_meters": 2.0,
-      "y_meters": 2.0
+      "x_meters": 2.03661,
+      "y_meters": 6.05053,
+      "intermediate_handoff_radius_meters": 0.2
     },
     {
       "type": "rotation",
@@ -14,8 +15,9 @@
     {
       "type": "waypoint",
       "translation_target": {
-        "x_meters": 6.0,
-        "y_meters": 4.0
+        "x_meters": 2.78383,
+        "y_meters": 4.02517,
+        "intermediate_handoff_radius_meters": 0.2
       },
       "rotation_target": {
         "rotation_radians": 0.5,
@@ -24,8 +26,10 @@
     },
     {
       "type": "translation",
-      "x_meters": 10.0,
-      "y_meters": 6.0
+      "x_meters": 1.94813,
+      "y_meters": 1.74418,
+      "intermediate_handoff_radius_meters": 0.2
     }
-  ]
+  ],
+  "tank_drive_direction": "forward"
 }

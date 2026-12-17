@@ -112,6 +112,9 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
     // Swerve Requests to apply to Robot
     private final SwerveRequest.ApplyRobotSpeeds m_pathApplyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds();
+    // Separate request for BLine so PathPlanner's wheel-force feedforwards never leak into it
+    private final SwerveRequest.ApplyRobotSpeeds m_bLineApplyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds()
+            .withDriveRequestType(DriveRequestType.Velocity);
 
     private final SwerveRequest.FieldCentric driveRequest = new SwerveRequest.FieldCentric()
             .withDeadband(Constants.linDeadband)
@@ -135,7 +138,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private final FieldCentricAutoAlign autoAlignRequest = new FieldCentricAutoAlign()
             .withHeadingPID(10, 0, 0)
             .withMaxVelocity(4.5)
-            .withMaxAcceleration(6.5)
+            .withMaxAcceleration(10)
             .withLagCompensation(0.10);
 
     private final FieldCentricRestrictedRadius orbitRestricteRadiusRequest = new FieldCentricRestrictedRadius()
@@ -548,6 +551,16 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     @AutoLogOutput
     public ChassisSpeeds getChassisSpeeds() {
         return getState().Speeds;
+    }
+
+    /**
+     * Drives the robot with robot-relative chassis speeds. Used as the speeds
+     * consumer for BLine's FollowPath.
+     *
+     * @param speeds robot-relative chassis speeds
+     */
+    public void driveRobotRelative(ChassisSpeeds speeds) {
+        setControl(m_bLineApplyRobotSpeeds.withSpeeds(ChassisSpeeds.discretize(speeds, 0.020)));
     }
 
     /**
