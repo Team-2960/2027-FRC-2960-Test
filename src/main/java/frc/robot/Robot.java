@@ -11,7 +11,6 @@ import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 
 import com.ctre.phoenix6.HootAutoReplay;
 
-import au.grapplerobotics.CanBridge;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -55,9 +54,6 @@ public class Robot extends LoggedRobot {
         // }
 
         Logger.start(); // Start logging! No more data receivers, replay sources, or metadata values may be added.
-
-        CanBridge.runTCP();
-
 
         autonTypeChooser.addOption("Pathplanner", AutonType.PATHPLANNER);
         autonTypeChooser.addOption("P2P", AutonType.P2P);

@@ -81,26 +81,4 @@ public class AprilTagPipelineSettings {
         this.multi_tag_std = multi_tag_std;
         this.ambiguity_threshold = ambiguity_threshold;
     }
-
-    /**
-     * Constructor. 
-     *      - name is set to camera_name
-     *      - field_layout is set to AprilTagFields.kDefault (current season)
-     *      - pose_strategy is set to PoseStrategy.MULTI_TAG_PNP_ON_COPROCESSOR
-     *      - max_dist is set to 4 meters
-     *      - single_tag_std is set to VecBuilder.fill(4, 4, 8)
-     *      - multi_tag_std is set to VecBuilder.fill(0.5, 0.5, 1)
-     *      - ambiguity_threshold is set to 0
-     * @param   camera_name         Camera name for the pipeline as configured in PhotoVision
-     * @param   robot_to_camera     Robot to Camera transformation
-     */
-    public AprilTagPipelineSettings(Transform3d robot_to_camera) {
-        this.field_layout = AprilTagFields.kDefaultField;
-        this.robot_to_camera = robot_to_camera;
-        this.pose_strategy = PoseStrategy.MULTI_TAG_PNP_ON_COPROCESSOR;
-        this.max_dist = 4;
-        this.single_tag_std = VecBuilder.fill(4, 4, 6);
-        this.multi_tag_std = VecBuilder.fill(0.5, 0.5, 1);
-        this.ambiguity_threshold = 0;
-    }
 }

@@ -8,11 +8,15 @@ import static edu.wpi.first.units.Units.*;
 
 import java.util.function.Supplier;
 
+import org.photonvision.PhotonPoseEstimator.PoseStrategy;
+
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
+import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
@@ -31,6 +35,7 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
+import frc.robot.Util.AprilTagPipelineSettings;
 import frc.robot.commands.CommandSelector;
 import frc.robot.commands.auton.PointToPointAutons;
 import frc.robot.generated.TunerConstants;
@@ -39,6 +44,7 @@ import frc.robot.subsystems.CameraSim;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.CommandsManager;
 import frc.robot.subsystems.LEDControl;
+import frc.robot.subsystems.LimelightPipeline;
 
 public class RobotContainer {
 
@@ -51,6 +57,18 @@ public class RobotContainer {
 
         // Physical Subsystems
         private final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
+
+        // Other Subsystems
+        private final AprilTagPipelineSettings limelightSettings = new AprilTagPipelineSettings(
+                        AprilTagFields.k2026RebuiltWelded,
+                        Transform3d.kZero,
+                        PoseStrategy.MULTI_TAG_PNP_ON_COPROCESSOR,
+                        4,
+                        Constants.limeLightSingleStds,
+                        Constants.limeLightMultiStds,
+                        .2);
+
+        private final LimelightPipeline limelightPipeline = new LimelightPipeline(drivetrain, limelightSettings, "limelight-front");
 
         private final LEDControl ledControl = new LEDControl();
 
@@ -201,6 +219,8 @@ public class RobotContainer {
                                                                 FieldLayout.Hub.getHubCenterFront(),
                                                                 Rotation2d.fromDegrees(FieldLayout.getForwardAngle()
                                                                                 .in(Degrees))))));
+                
+                driverCtrl.povDown().onTrue(drivetrain.runOnce(() -> drivetrain.seedFieldCentric()));
 
                 driverCtrl.x().onTrue(drivetrain.brakeCmd().until(() -> driverCtrl
                                 .axisMagnitudeGreaterThan(0, 0.06)

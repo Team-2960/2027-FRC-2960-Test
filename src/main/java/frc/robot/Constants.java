@@ -94,6 +94,8 @@ public class Constants {
 
     public static final Vector<N3> singleStds = VecBuilder.fill(1.5, 1.5, 32);
     public static final Vector<N3> multiStds = VecBuilder.fill(0.5, 0.5, 1);
+    public static final Vector<N3> limeLightSingleStds = VecBuilder.fill(1.5, 1.5, 32);
+    public static final Vector<N3> limeLightMultiStds = VecBuilder.fill(0.5, 0.5, 1);
 
     public static final AprilTagPipelineSettings leftCameraSettings = new AprilTagPipelineSettings(AprilTagFields.k2026RebuiltWelded,
         Constants.leftCameraOffsets,
