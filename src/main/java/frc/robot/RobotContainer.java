@@ -40,6 +40,7 @@ import frc.robot.Util.AprilTagPipelineSettings;
 import frc.robot.lib.BLine.FollowPath;
 import frc.robot.lib.BLine.Path;
 import frc.robot.commands.CommandSelector;
+import frc.robot.commands.auton.BLineAutons;
 import frc.robot.commands.auton.PointToPointAutons;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.AprilTagPipeline;
@@ -87,6 +88,9 @@ public class RobotContainer {
         // P2P Auton
         SendableChooser<Command> p2pAutoChooser;
 
+        // BLine Auton
+        SendableChooser<Command> bLineAutoChooser;
+
         // Mutable Units
         private MutLinearVelocity xVel = MetersPerSecond.mutable(0);
         private MutLinearVelocity yVel = MetersPerSecond.mutable(0);
@@ -119,11 +123,13 @@ public class RobotContainer {
                         drivetrain::getPose2d,
                         drivetrain::getChassisSpeeds, // CTRE state speeds are robot-relative
                         drivetrain::driveRobotRelative,
-                        new PIDController(2.0, 0.0, 0.0),
-                        new PIDController(1.0, 0.0, 0.0),
+                        new PIDController(4.0, 0.0, 1.0),
+                        new PIDController(8.0, 0.0, 0.0),
                         new PIDController(0.2, 0.0, 0.0))
                         .withDefaultShouldFlip()
                         .withTRatioBasedTranslationHandoffs(true);
+
+        private final BLineAutons bLineAutons = new BLineAutons(drivetrain, pathBuilder);
 
         // Standard Suppliers
         private Supplier<LinearVelocity> fullXVelCtrl = () -> xVel.mut_replace(Constants.maxLinVel)
@@ -192,11 +198,13 @@ public class RobotContainer {
                 // Initialize Auton chooser
 
                 autoChooser = AutoBuilder.buildAutoChooser();
-                SmartDashboard.putData("Auton Chooser", autoChooser);
+                SmartDashboard.putData("PathPlanner Auton Chooser", autoChooser);
 
                 p2pAutoChooser = pointToPointAutons.getAutonChooser();
                 SmartDashboard.putData("P2P Auton Chooser", p2pAutoChooser);
 
+                bLineAutoChooser = bLineAutons.getAutonChooser();
+                SmartDashboard.putData(BLineAutons.CHOOSER_KEY, bLineAutoChooser);
         }
 
         /**
@@ -275,11 +283,9 @@ public class RobotContainer {
         }
 
         public Command getBLineAutonomousCommand() {
-                Command first = pathBuilder.withPoseReset(drivetrain::resetPose)
-                                .build(new Path("example_a"));
-                Command second = pathBuilder.withPoseReset(pose -> {})
-                                .build(new Path("example_b"));
-                return Commands.sequence(first, second);
+                Command selected = bLineAutons.getSelectedAuton();
+                SmartDashboard.putString("Current BLine Auton", selected.getName());
+                return selected;
         }
 
 }

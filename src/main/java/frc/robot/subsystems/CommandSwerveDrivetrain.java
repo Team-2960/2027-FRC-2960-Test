@@ -1081,14 +1081,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
         autonPathPublisher.set(autonPathArray);
 
-        // SmartDashboard.putNumber("Operator Facing Mode",
-        // this.getOperatorForwardDirection().getDegrees());
-        SmartDashboard.putNumber("Distance From Hub",
-                FieldLayout.Hub.getHubDist(getPose2d().getTranslation()).in(Meters));
         field.setRobotPose(getPose2d());
-        SmartDashboard.putData("Field2d", field);
-
-        SmartDashboard.putNumber("Orbit Target Direction", orbitRequest.getTargetDirection().getDegrees());  
+        SmartDashboard.putData("Field2d", field); 
     }
 
 }
